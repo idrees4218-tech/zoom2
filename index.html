@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>My Google AI Studio App</title>
+  </head>
+  <body>
+    <script>
+      (function() {
+        if (typeof global === 'undefined') {
+          var _global = {};
+          window.global = new Proxy(_global, {
+            get: function(target, prop) {
+              if (prop in target) return target[prop];
+              if (prop in window) {
+                var value = window[prop];
+                if (typeof value === 'function') {
+                  if (value.prototype && value.prototype.constructor === value) return value;
+                  try {
+                    return value.bind(window);
+                  } catch (e) {
+                    return value;
+                  }
+                }
+                return value;
+              }
+              return undefined;
+            },
+            set: function(target, prop, value) {
+              try {
+                // Check if the property is configurable/writable on window before setting
+                var descriptor = Object.getOwnPropertyDescriptor(window, prop);
+                if (descriptor && (descriptor.writable === false || descriptor.set === undefined && descriptor.get !== undefined)) {
+                  target[prop] = value;
+                } else {
+                  window[prop] = value;
+                }
+              } catch (e) {
+                target[prop] = value;
+              }
+              return true;
+            }
+          });
+        }
+      })();
+    </script>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+
